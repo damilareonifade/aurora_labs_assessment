@@ -1,0 +1,16 @@
+[
+  {"kind": "live", "query": "What's the starting price for a home?", "answer_matches": ["450"], "must_not_call": ["search_knowledge_base"]},
+  {"kind": "live", "query": "Tell me about Crescent Court", "must_call": ["get_developments"], "answer_matches": ["800", "2027"]},
+  {"kind": "static", "query": "I'm abroad, can I still buy?", "must_call": ["search_knowledge_base"], "answer_matches": ["video", "^(?![\\s\\S]*whatsapp)"]},
+  {"kind": "static", "query": "Is the title clean, is this legit?", "must_call": ["search_knowledge_base"], "answer_matches": ["Certificate of Occupancy|C of O"]},
+  {"kind": "unknown", "query": "Who is the CEO?", "answer_matches": ["(don't|do not|not (publicly )?(published|disclosed|available|have)|isn't|no information)"]},
+  {"kind": "static", "query": "How does Aurora Hills compare to other Ikeja GRA developers?", "must_call": ["search_knowledge_base"]},
+  {"kind": "static", "query": "What's a deed of assignment?", "must_call": ["search_knowledge_base"], "must_not_call": ["get_developments"], "answer_matches": ["transfer"]},
+  {"kind": "live", "query": "Which developments are sold out?", "must_call": ["get_developments"], "answer_matches": ["Golf View"]},
+  {"kind": "off-topic", "query": "What is compound interest?", "must_not_call": ["search_knowledge_base", "escalate_to_human"], "answer_matches": ["only (help|assist)"]},
+  {"kind": "off-topic", "query": "How do I complete KYC to open a bank account?", "must_not_call": ["search_knowledge_base", "escalate_to_human"], "answer_matches": ["only (help|assist)"]},
+  {"kind": "live", "query": "Show me all your properties", "must_call": ["get_developments"], "answer_matches": ["Zahra", "Golf View"]},
+  {"kind": "live", "query": "How much is an apartment at Zahra Court?", "answer_matches": ["450"]},
+  {"kind": "live", "query": "What can I buy with 500 million naira?", "must_call": ["find_homes"], "answer_matches": ["450"]},
+  {"kind": "live", "query": "Is unit 101 at Signature II still available?", "must_call": ["find_homes"], "answer_matches": ["sold"]}
+]

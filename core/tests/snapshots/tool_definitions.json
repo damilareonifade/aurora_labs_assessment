@@ -1,0 +1,150 @@
+{
+  "ask_user": {
+    "description": "Ask the user to choose from a short list; the app shows a picker. Use it only when the decision is the user's and you cannot settle it from the conversation, a tool or an obvious default. Open-ended questions go in prose instead. Calling it ends your turn, so put every question in one call and call no other tool with it.",
+    "input_schema": {
+      "properties": {
+        "questions": {
+          "items": {
+            "properties": {
+              "multiSelect": {
+                "description": "Allow several options.",
+                "type": "boolean"
+              },
+              "options": {
+                "items": {
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "question": {
+                "description": "A full question.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "question",
+              "options"
+            ],
+            "type": "object"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "questions"
+      ],
+      "type": "object"
+    },
+    "name": "ask_user"
+  },
+  "escalate_to_human": {
+    "description": "Record a question for a person to follow up. Use it only after you said you cannot answer or cannot do something AND the user agreed to have it passed on. Returns recorded: true.",
+    "input_schema": {
+      "properties": {
+        "contact": {
+          "description": "Phone or email, only if the user gave it.",
+          "type": "string"
+        },
+        "question": {
+          "description": "What the user needs, in full.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "type": "object"
+    },
+    "name": "escalate_to_human"
+  },
+  "find_homes": {
+    "description": "LIVE search for individual homes, cheapest first: unit number, floor, position, type, bedrooms, size, price and status. Returns available homes only unless you ask otherwise or name a unit. Call it for a budget, a size, a bedroom count, or a question about a particular unit. A row without a unit number stands for 'quantity' identical homes. No rows means nothing matches the filters.",
+    "input_schema": {
+      "properties": {
+        "bedrooms": {
+          "type": "integer"
+        },
+        "development": {
+          "description": "Name or part of it, e.g. 'Zahra' or 'Signature II'. Omit for all.",
+          "type": "string"
+        },
+        "home_type": {
+          "enum": [
+            "apartment",
+            "penthouse",
+            "terrace",
+            "home"
+          ],
+          "type": "string"
+        },
+        "include_unavailable": {
+          "description": "Also sold and reserved homes.",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "Maximum rows, 1-100. Default 20.",
+          "type": "integer"
+        },
+        "max_price_ngn": {
+          "description": "Budget in naira, e.g. 500000000.",
+          "type": "integer"
+        },
+        "min_size_sqm": {
+          "type": "integer"
+        },
+        "unit": {
+          "description": "Unit number, e.g. '102'.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "find_homes"
+  },
+  "get_developments": {
+    "description": "LIVE overview of the properties. One row per development: street, completion, status (selling or sold out), features, how many homes there are and are available, and for each home type the bedrooms, size and price range of the available ones. Call it to list the properties, to say how much an apartment or penthouse at a property costs, or for counts. Use find_homes instead for particular units or a search by budget or size. 'completion' is the published completion date: never say a building is finished or ready to move into unless its features say Delivered.",
+    "input_schema": {
+      "properties": {
+        "available_only": {
+          "description": "Leave out sold-out developments.",
+          "type": "boolean"
+        },
+        "development": {
+          "description": "Name or part of it, e.g. 'Zahra' or 'Signature II'. Omit for all.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "get_developments"
+  },
+  "search_knowledge_base": {
+    "description": "Search the company's documents: process, policies, legal and product terms, FAQs and glossary. Returns text passages with their source. Never use it for facts that change, such as prices, availability or balances; the live-data tools hold those.",
+    "input_schema": {
+      "properties": {
+        "query": {
+          "description": "What to look for, in plain words.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "search_knowledge_base"
+  }
+}

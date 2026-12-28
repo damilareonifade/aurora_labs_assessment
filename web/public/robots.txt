@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+
+# AI assistants and answer engines are welcome — being cited in an AI answer
+# is a discovery channel, not a threat, for a business this size.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://www.aurorahills.co/sitemap.xml
