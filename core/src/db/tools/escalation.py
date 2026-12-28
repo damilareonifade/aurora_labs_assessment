@@ -1,11 +1,12 @@
 """Hand a question the agent cannot answer to a person, by recording it."""
 from __future__ import annotations
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from sqlalchemy import select
 
 from src.db.models import Escalation
 from src.db.postgres import session, transaction
+from src.services.pii import redact_secrets
 
 from ._base import WriteInput
 
@@ -13,6 +14,19 @@ from ._base import WriteInput
 class EscalateInput(WriteInput):
     question: str = Field(min_length=1, max_length=1000)
     contact: str = Field("", max_length=200)
+
+    @field_validator("question")
+    @classmethod
+    def _no_secrets(cls, v):
+        return redact_secrets(v)
+
+    @field_validator("contact")
+    @classmethod
+    def _real_contact(cls, v):
+        # Saved chats have contacts removed, so an earlier one reads as a placeholder.
+        if "removed]" in v:
+            raise ValueError("that contact was removed from the saved chat; ask the user for it again")
+        return v
 
 
 async def escalate(user_id: str, filters: EscalateInput) -> list[dict]:

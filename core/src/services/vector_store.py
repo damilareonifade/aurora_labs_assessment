@@ -11,6 +11,7 @@ from src.db.models import Chunk, Document
 from src.db.postgres import session, transaction
 from src.services.cache import RetrievalCache
 from src.services.embeddings import Embeddings
+from src.services.pii import redact_secrets
 
 _RRF_K = 60  # reciprocal rank fusion constant
 
@@ -82,7 +83,7 @@ class VectorStore:
         return vectors
 
     async def ingest(self, user_id: str, title: str, source: str, text: str) -> dict:
-        chunks = split_text(text, self._settings.chunk_size, self._settings.chunk_overlap)
+        chunks = split_text(redact_secrets(text), self._settings.chunk_size, self._settings.chunk_overlap)
         if not chunks:
             raise ValueError("The document contains no text.")
         vectors = await self._embed(chunks, "document")
@@ -100,6 +101,7 @@ class VectorStore:
         return {"document_id": str(document_id), "title": title, "chunks": len(chunks)}
 
     async def search(self, query: str) -> list[dict]:
+        query = redact_secrets(query)
         if (cached := self._cache.get(query)) is not None:
             return cached
         [vector] = await self._embed([query], "query")

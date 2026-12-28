@@ -19,6 +19,7 @@ from src.models import ChatRequest, ChatResponse
 from src.security import RateLimiter, looks_like_injection, sanitize_message
 from src.services.agent import AgentService, Event
 from src.services.memory import trim_history
+from src.services.pii import redact, redact_secrets
 from src.services.prompts import system_blocks
 
 logger = logging.getLogger(__name__)
@@ -48,19 +49,21 @@ async def _turn(
 ) -> tuple[UUID, AsyncIterator[Event]]:
     """Validate and persist the user message. Errors here are still ordinary HTTP errors."""
     settings = get_settings()
-    message = sanitize_message(body.message, settings.max_message_length)
+    typed = sanitize_message(body.message, settings.max_message_length)
+    message = redact_secrets(typed)  # what the model reads
+    stored = redact(typed)           # what is kept
     if not message:
         raise HTTPException(400, "Message cannot be empty.")
 
     if body.thread_id is None:
-        thread_id = await threads.create_thread(user_id, " ".join(message.split()[:7])[:80])
+        thread_id = await threads.create_thread(user_id, " ".join(stored.split()[:7])[:80])
         history: list[dict] = []
     else:
         thread_id = body.thread_id
         if not await threads.owns_thread(thread_id, user_id):
             raise HTTPException(404, "Thread not found.")
         history = trim_history(await threads.get_messages(thread_id), settings.max_history_tokens)
-    await threads.add_message(thread_id, "user", message)
+    await threads.add_message(thread_id, "user", stored)
 
     blocked = settings.enable_injection_detection and looks_like_injection(message)
     ctx = ToolContext(user_id=user_id)
@@ -83,7 +86,7 @@ async def _turn(
         finally:
             # Runs on disconnect too; shield so cancellation cannot lose what was said.
             if answer:
-                await asyncio.shield(threads.add_message(thread_id, "assistant", answer))
+                await asyncio.shield(threads.add_message(thread_id, "assistant", redact(answer)))
 
     return thread_id, events()
 

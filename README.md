@@ -62,6 +62,21 @@ rests on the prompt: retrieval can still return an old figure to the model.
 escalation is saved (`GET /api/v1/escalations`); nobody is notified. Questions unrelated to Aurora
 Hills are turned down by a prompt rule, which is guidance to the model, not a hard guarantee.
 
+## Privacy and safety
+
+| Protection | How |
+|---|---|
+| Cards, BVN/NIN, account numbers, passwords, keys | removed before the model, database, logs and embeddings |
+| Emails and phone numbers | reach the model (so a callback can be recorded), removed from saved chats and logs |
+| Prompt leaks, jailbreaks, made-up promises, discrimination | rules in the system prompt |
+| Obvious injection phrases | blocked before the model |
+
+`make test` checks the redaction without model keys. `make safety` puts the adversarial questions in
+`core/safety_queries.json` to the real model.
+
+Limits: redaction is by pattern, so names, addresses and unusual formats get through. Prompt rules
+guide a model and do not guarantee its behaviour. Data saved before redaction was added is unchanged.
+
 ## Not for production
 
 There is no authentication. Keep it on localhost.

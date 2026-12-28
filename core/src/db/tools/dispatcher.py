@@ -6,6 +6,8 @@ import time
 
 from pydantic import ValidationError
 
+from src.services.pii import redact
+
 from .catalog import TOOLS_BY_NAME
 from .registry import Tool, ToolContext
 
@@ -21,7 +23,7 @@ async def execute_tool(
         return [{"error": f"There is no tool called '{tool_name}'."}]
 
     start = time.perf_counter()
-    logger.info("[%s] %s input=%s", tool.transport, tool_name, tool_input)
+    logger.info("[%s] %s input=%s", tool.transport, tool_name, redact(str(tool_input)))
     try:
         result = await tool.run(ctx, tool_input)
     except ValidationError as exc:

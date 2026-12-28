@@ -44,6 +44,7 @@ async def connect(database_url: str, embedding_dimension: int) -> None:
     engine = create_async_engine(
         sqlalchemy_url(database_url), pool_size=10, max_overflow=0, pool_pre_ping=True,
         connect_args={"command_timeout": 30},
+        hide_parameters=True,  # keeps what people typed out of error logs
     )
     try:
         async with engine.begin() as conn:

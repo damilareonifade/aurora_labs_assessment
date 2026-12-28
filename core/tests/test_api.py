@@ -109,6 +109,17 @@ class Api(unittest.TestCase):
         self.client.post("/api/v1/chat", json={"message": "again", "thread_id": thread})
         self.assertEqual(len(backend.started[0]["history"]), 3)
 
+    def test_personal_data_is_redacted(self):
+        backend = FakeBackend(say("Noted."))
+        chat.set_agent_service(AgentService(backend))
+        message = "card 4111 1111 1111 1111, mail me at ada@example.com"
+        thread = self.client.post("/api/v1/chat", json={"message": message}).json()["thread_id"]
+        sent = backend.started[0]["history"][-1]["content"]
+        self.assertEqual(sent, "card [card number removed], mail me at ada@example.com")
+        saved = self.client.get(f"/api/v1/threads/{thread}").json()["messages"][0]["content"]
+        self.assertEqual(saved, "card [card number removed], mail me at [email removed]")
+        self.assertNotIn("ada@", self.client.get("/api/v1/threads").json()[0]["title"])
+
     def test_threads_are_scoped_to_the_owner(self):
         thread = self.chat(say("ok"))[0][1]["thread_id"]
         with patch.object(chat, "USER_ID", "someone-else"):
