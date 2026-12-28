@@ -1,4 +1,6 @@
 # Aurora Labs assistant
+<img width="1920" height="1010" alt="image" src="https://github.com/user-attachments/assets/08357aa9-0fb9-4366-8199-8c9172245b98" />
+
 
 An AI assistant for Aurora Hills (`core/`), orchestrated with LangGraph. `web/` is the chat UI,
 plus a copy of the Aurora Hills website with its chat popup.
